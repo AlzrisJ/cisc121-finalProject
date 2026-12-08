@@ -81,5 +81,9 @@ with gr.Blocks(title="TA Grading Queue") as demo:
     button.click(addSubmission, queue, [queue, display, status], show_progress="hidden")
  
 if __name__ == "__main__":
-    demo.launch(css=CSS)
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", 7860)),
+        css=CSS,
+    )
  
