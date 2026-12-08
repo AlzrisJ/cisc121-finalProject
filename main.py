@@ -49,8 +49,9 @@ def show(order, before=None, lo=0, hi=0, newUid=None):
         if r["uid"] == newUid:
             cls += " new"
         elif before and r["uid"] in before and before[r["uid"]] != i:
-            cls += " moved"
-            style = f"--dy:{(before[r['uid']] - i) * ROW}px;"
+            dy = (before[r["uid"]] - i) * ROW
+            cls += " moved up" if dy > 0 else " moved down"  # up = the card jumping ahead, down = cards it passes
+            style = f"--dy:{dy}px;"
         if lo <= i < hi:
             cls += " active"
         if i == 0:
@@ -76,7 +77,7 @@ def addSubmission(queue):
     for order, lo, hi in steps:
         yield result, show(order, before, lo, hi), f"Merging positions {lo + 1} to {hi}"
         before = {r["uid"]: i for i, r in enumerate(order)}
-        time.sleep(0.8)
+        time.sleep(1.4)
     yield result, show(result), "Sorted: earliest submission first"
  
  
@@ -118,18 +119,30 @@ footer { display: none !important; }
 #status p:empty { display: none; }
  
 /* cards */
-.queue { display: flex; flex-direction: column; gap: 10px; padding: 8px 2px 30px; }
+.queue { display: flex; flex-direction: column; gap: 10px; padding: 8px 44px 30px 12px; }  /* right room for the side-step */
 .card { height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 16px;
   border-radius: 16px; position: relative;
   background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
   backdrop-filter: blur(8px); box-shadow: 0 4px 16px rgba(0,0,0,.25); }
 .card.first { border-color: #22d3ee; box-shadow: 0 0 0 1px #22d3ee, 0 0 24px rgba(34,211,238,.35); }
 .card.active { background: rgba(124,58,237,.22); border-color: #a78bfa; }
-.card.moved { animation: glide .7s cubic-bezier(.22,.8,.24,1) both; z-index: 2;
-  border-color: #f472b6; box-shadow: 0 0 26px rgba(244,114,182,.5); }
+.card.moved { z-index: 2; border-color: #f472b6; box-shadow: 0 0 26px rgba(244,114,182,.5); }
+.card.moved.up { z-index: 4; animation: swing 1.2s ease-in-out both; }
+.card.moved.down { animation: drop 1.2s ease-in-out both; }
 .card.new { animation: pop .7s cubic-bezier(.3,1.5,.5,1) both; z-index: 3;
   background: rgba(16,185,129,.22); border-color: #34d399; box-shadow: 0 0 28px rgba(52,211,153,.55); }
-@keyframes glide { from { transform: translateY(var(--dy)) scale(1.03); } to { transform: none; } }
+/* up-mover: step out to the right, rise to its new row, then slide back in */
+@keyframes swing {
+  0%   { transform: translate(0, var(--dy)); }
+  25%  { transform: translate(30px, var(--dy)) scale(1.03) rotate(1deg); }
+  75%  { transform: translate(30px, 0) scale(1.03) rotate(1deg); }
+  100% { transform: none; }
+}
+/* cards it passes wait a moment, then slide down one spot */
+@keyframes drop {
+  0%, 25% { transform: translateY(var(--dy)); }
+  75%, 100% { transform: none; }
+}
 @keyframes pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
  
 .rank { width: 26px; text-align: center; font-weight: 800; font-size: 1.1rem; color: rgba(255,255,255,.4); }
