@@ -1,11 +1,11 @@
 import random
 import time
-import os 
+import os
 from datetime import datetime, timedelta
  
 import gradio as gr
  
-ROW = 50  # card height + gap in px, used for the slide distance
+ROW = 74  # card height (64) + gap (10) in px, used for the slide distance
  
  
 def newRecord(uid):
@@ -36,25 +36,39 @@ def mergeSort(items, steps):
     return arr
  
  
-def show(order, before=None, lo=0, hi=0):
+def prettyTime(t):
+    return datetime.strptime(t, "%Y-%m-%d %H:%M").strftime("%b %d, %H:%M")
+ 
+ 
+def show(order, before=None, lo=0, hi=0, newUid=None):
     """Draw the queue. Cards that changed position slide in from their old spot."""
     cards = ""
     for i, r in enumerate(order):
+        cls = "card"
         style = ""
-        if before and r["uid"] in before and before[r["uid"]] != i:
-            style = f"animation: slide .6s ease both; --dy:{(before[r['uid']] - i) * ROW}px;"
-        bg = "#eef2ff" if lo <= i < hi else "#fff"
-        cards += (f"<div class='card' style='background:{bg};{style}'>"
-                  f"<b>{i + 1}</b><span>{r['id']}</span><span class='f'>{r['file']}</span>"
-                  f"<span>{r['time']}</span></div>")
-    return cards or "<p>Queue is empty.</p>"
+        if r["uid"] == newUid:
+            cls += " new"
+        elif before and r["uid"] in before and before[r["uid"]] != i:
+            cls += " moved"
+            style = f"--dy:{(before[r['uid']] - i) * ROW}px;"
+        if lo <= i < hi:
+            cls += " active"
+        if i == 0:
+            cls += " first"
+        badge = "<span class='badge'>NEXT UP</span>" if i == 0 else ""
+        cards += (f"<div class='{cls}' style='{style}'>"
+                  f"<div class='rank'>{i + 1}</div>"
+                  f"<div class='avatar'>{r['id'][1:3]}</div>"
+                  f"<div class='info'><div class='sid'>{r['id']}</div><div class='file'>{r['file']}</div></div>"
+                  f"{badge}<div class='when'>{prettyTime(r['time'])}</div></div>")
+    return f"<div class='queue'>{cards}</div>" if cards else "<div class='empty'>No submissions yet. Hit the button!</div>"
  
  
 def addSubmission(queue):
     record = newRecord(max([r["uid"] for r in queue], default=0) + 1)
     unsorted = queue + [record]
-    yield queue, show(unsorted), "New submission added at the end..."
-    time.sleep(0.7)
+    yield queue, show(unsorted, newUid=record["uid"]), f"New submission from {record['id']} arrived"
+    time.sleep(0.8)
  
     steps = []
     result = mergeSort(unsorted, steps)
@@ -62,22 +76,87 @@ def addSubmission(queue):
     for order, lo, hi in steps:
         yield result, show(order, before, lo, hi), f"Merging positions {lo + 1} to {hi}"
         before = {r["uid"]: i for i, r in enumerate(order)}
-        time.sleep(0.7)
+        time.sleep(0.8)
     yield result, show(result), "Sorted: earliest submission first"
  
  
 CSS = """
-.card { display:flex; gap:14px; align-items:center; height:42px; margin-bottom:8px; padding:0 14px;
-        border:1px solid #ddd; border-radius:8px; }
-.card .f { flex:1; color:#888; font-size:.85em; }
-@keyframes slide { from { transform: translateY(var(--dy)); } to { transform: none; } }
+html, body {
+  min-height: 100vh; margin: 0;
+  background: radial-gradient(1200px 600px at 15% -10%, #4c1d95 0%, transparent 60%),
+              radial-gradient(900px 500px at 100% 0%, #0e7490 0%, transparent 55%),
+              #0b1020 !important;
+  background-attachment: fixed !important;
+  color: #e5e7eb;
+}
+gradio-app, .gradio-container, .gradio-container .main, .gradio-container .wrap { background: transparent !important; }
+.gradio-container { max-width: 760px !important; margin: 0 auto !important; }
+footer { display: none !important; }
+ 
+/* centered header */
+.hero { text-align: center; padding: 28px 0 8px; }
+.hero h1 { margin: 0; font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em;
+  background: linear-gradient(90deg, #a78bfa, #22d3ee, #f472b6, #a78bfa); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shine 6s linear infinite; }
+.hero p { margin: 10px auto 0; max-width: 520px; color: #a5b4fc; opacity: .85; font-size: 1.05rem; }
+@keyframes shine { to { background-position: 300% 0; } }
+ 
+/* button */
+#addbtn { display: block; margin: 8px auto 4px; width: 100%; border: 0; border-radius: 14px; height: 52px;
+  font-size: 1.1rem; font-weight: 700; color: #fff;
+  background: linear-gradient(90deg, #7c3aed, #06b6d4); box-shadow: 0 8px 28px rgba(124,58,237,.45);
+  transition: transform .15s, box-shadow .15s; }
+#addbtn:hover:not([disabled]) { transform: translateY(-2px) scale(1.01); box-shadow: 0 12px 34px rgba(6,182,212,.5); }
+#addbtn:active { transform: scale(.98); }
+ 
+/* status pill */
+#status { text-align: center; }
+#status p { display: inline-block; margin: 6px 0; padding: 7px 18px; border-radius: 999px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+  color: #c4b5fd; font-weight: 600; font-size: .92rem; }
+#status p:empty { display: none; }
+ 
+/* cards */
+.queue { display: flex; flex-direction: column; gap: 10px; padding: 8px 2px 30px; }
+.card { height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 16px;
+  border-radius: 16px; position: relative;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(8px); box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.card.first { border-color: #22d3ee; box-shadow: 0 0 0 1px #22d3ee, 0 0 24px rgba(34,211,238,.35); }
+.card.active { background: rgba(124,58,237,.22); border-color: #a78bfa; }
+.card.moved { animation: glide .7s cubic-bezier(.22,.8,.24,1) both; z-index: 2;
+  border-color: #f472b6; box-shadow: 0 0 26px rgba(244,114,182,.5); }
+.card.new { animation: pop .7s cubic-bezier(.3,1.5,.5,1) both; z-index: 3;
+  background: rgba(16,185,129,.22); border-color: #34d399; box-shadow: 0 0 28px rgba(52,211,153,.55); }
+@keyframes glide { from { transform: translateY(var(--dy)) scale(1.03); } to { transform: none; } }
+@keyframes pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+ 
+.rank { width: 26px; text-align: center; font-weight: 800; font-size: 1.1rem; color: rgba(255,255,255,.4); }
+.card.first .rank { color: #22d3ee; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; font-size: .85rem; color: #fff; background: linear-gradient(135deg, #7c3aed, #ec4899);
+  box-shadow: 0 0 14px rgba(236,72,153,.4); }
+.info { flex: 1; min-width: 0; }
+.sid { font-weight: 700; font-size: 1.02rem; color: #fff; }
+.file { font-family: ui-monospace, Menlo, monospace; font-size: .78rem; color: #94a3b8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.when { padding: 5px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600; color: #e0e7ff;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); white-space: nowrap; }
+.badge { font-size: .65rem; font-weight: 800; letter-spacing: .08em; color: #0b1020; padding: 4px 9px;
+  border-radius: 999px; background: linear-gradient(90deg, #22d3ee, #a78bfa); }
+.empty { text-align: center; padding: 46px; color: #94a3b8; border: 2px dashed rgba(255,255,255,.18); border-radius: 16px; }
+ 
+@media (max-width: 520px) { .hero h1 { font-size: 2rem; } .file, .badge { display: none; } }
 """
  
 with gr.Blocks(title="TA Grading Queue") as demo:
     queue = gr.State([])
-    gr.Markdown("# TA Grading Queue\nOrdered by submission time, earliest first.")
-    button = gr.Button("Add submission", variant="primary")
-    status = gr.Markdown()
+    gr.HTML("<div class='hero'><h1>TA Grading Queue</h1>"
+            "<p>Submissions stay ordered by submission time, earliest first. "
+            "Watch merge sort re-order the queue every time a new one arrives.</p></div>")
+    button = gr.Button("Add submission", elem_id="addbtn")
+    status = gr.Markdown(elem_id="status")
     display = gr.HTML(show([]))
     button.click(addSubmission, queue, [queue, display, status], show_progress="hidden")
  
