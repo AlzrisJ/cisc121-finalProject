@@ -21,16 +21,6 @@ time so the TA always grades the earliest one next.
 - **Highlights:** green = new submission, purple = positions being merged,
   pink = card that moved, blue outline and NEXT UP = first in the queue.
 
-## Testing
-| Test | Expected | Actual |
-|---|---|---|
-| Empty queue | stays empty | Pass |
-| One submission | unchanged | Pass |
-| Already sorted | no re-ordering steps | Pass |
-| Reverse order | earliest first | Pass |
-| Duplicate times | arrival order kept | Pass |
-| 3000 random queues (0 to 29 items) | matches sorted() | Pass |
-| 25 submissions added in a row | queue stays sorted | Pass |
 
 
 ## Problem Breakdown & Computational Thinking
@@ -57,6 +47,16 @@ The Four Pillars Of Computational Thinking:
    5. Replay those steps as an animation
 
 
+## Testing
+| Test | Expected | Actual |
+|---|---|---|
+| Empty queue | stays empty | Pass |
+| One submission | unchanged | Pass |
+| Already sorted | no re-ordering steps | Pass |
+| Reverse order | earliest first | Pass |
+| Duplicate times | arrival order kept | Pass |
+| 3000 random queues (0 to 29 items) | matches sorted() | Pass |
+| 25 submissions added in a row | queue stays sorted | Pass |
   
   
 ## Steps to Run
