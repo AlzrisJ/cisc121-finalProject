@@ -13,7 +13,7 @@ https://github.com/user-attachments/assets/6d8118d6-6d3d-45a5-9e89-ead8bbe92aec
 
 (You can add a flowchart and write the four pillars of computational thinking briefly in bullets)
 
-The Four Pillars Of Computational Thinking: 
+#The Four Pillars Of Computational Thinking: 
 
 1. Decomposition (breaking a problem into smaller parts)
    - Creating a submission : new record
