@@ -1,3 +1,9 @@
+""""TA Grading Queue. 
+A gradio app that keeps assignment submissions ordred bt submission time (earliest first). 
+Each button click adds a random submission, re-sorts the queue with merge sort, and 
+animates the cards moving into their new places. 
+""" 
+
 import random
 import time
 import os
@@ -5,10 +11,10 @@ from datetime import datetime, timedelta
 
 import gradio as gr
 
-ROW = 74  # card height (64) + gap (10) in px, used for the slide distance
+ROW = 74 #Used for the slide distance
 
 
-def count(items):
+def count(items): #Returns the number of current items 
     total = 0
     for _ in items:
         total += 1
@@ -16,6 +22,10 @@ def count(items):
 
 
 def toNumber(text):
+     """Coverts a string of digits to an integer, assumes the text holds only the characters 0-9. Signs
+     spaces and other characters are not handled, i.e in this context it is used to turn the submitted time to integers 
+     in order for it to become comparable"""
+    
     number = 0
     for ch in text:
         value = 0
@@ -38,12 +48,15 @@ def positions(order):
 
 
 def newRecord(uid):
+    """Creates a fake submission from some time within the last three days
+    the id is unique within the queue. The student id is also randomized with repeats""" 
     sid = f"S{random.randint(1000, 9999)}"
     when = datetime.now() - timedelta(minutes=random.randint(0, 3 * 24 * 60))
     return {"uid": uid, "id": sid, "submitted_at": when.strftime("%Y-%m-%d %H:%M"), "file": f"{sid}_assignment.pdf"}
 
 
 def merge(left, right):
+    """Combines two sorted lists of records into one sorted list""" 
     result, i, j = [], 0, 0
     while i < len(left) and j < len(right):
         if left[i]["submitted_at"] <= right[j]["submitted_at"]:
@@ -56,6 +69,13 @@ def merge(left, right):
 
 
 def merge_sort(queue, snapshot, steps, start=0):
+    """sort the queue by submission time and records each visible change.
+    queue    -- the slice of records being sorted
+    snapshot -- a copy of the whole queue, updated as slices get merged
+    steps    -- list that collects (order, lo, hi) frames for the animation
+    start    -- where this slice begins within the whole queue
+    """
+    
     if len(queue) <= 1:
         return queue
     mid = len(queue) // 2
@@ -72,11 +92,18 @@ def merge_sort(queue, snapshot, steps, start=0):
 
 
 def prettyTime(t):
+    """Turns the date into a neater version from "2026-12-08 19:19" into "Dec 08, 19:19" for a better and cleaner ui"""
     return datetime.strptime(t, "%Y-%m-%d %H:%M").strftime("%b %d, %H:%M")
 
 
 def show(order, before=None, lo=0, hi=0, newUid=None):
-    """Draw the queue. Cards that changed position slide in from their old spot."""
+    """Draw the queue. Cards that changed position slide in from their old spot.
+ 
+    order  -- records in the order to display
+    before -- uid -> previous position, used to work out which cards moved
+    lo, hi -- range of positions being merged (hi not included), highlighted
+    newUid -- uid of a just-arrived record, which gets a pop-in effect
+    """
     cards = ""
     i = 0
     for r in order:
@@ -103,6 +130,9 @@ def show(order, before=None, lo=0, hi=0, newUid=None):
 
 
 def addSubmission(queue):
+    """Buttom handler : adds a submission, then it animates the sort. 
+    A generator where it displays a queue state and status text for a better ui and interpretation of the merge sort""" 
+    
     record = newRecord(count(queue) + 1)
     unsorted = queue + [record]
     yield queue, show(unsorted, newUid=record["uid"]), f"New submission from {record['id']} arrived"
@@ -117,7 +147,7 @@ def addSubmission(queue):
         time.sleep(1.4)
     yield result, show(result), "Sorted: earliest submission first"
 
-
+# Styling for the page, cards and animations
 CSS = """
 html, body {
   min-height: 100vh; margin: 0;
@@ -200,6 +230,8 @@ footer { display: none !important; }
 @media (max-width: 520px) { .hero h1 { font-size: 2rem; } .file, .badge { display: none; } }
 """
 
+
+#Build the page : header, button, status line and the queue itself 
 with gr.Blocks(title="TA Grading Queue") as demo:
     queue = gr.State([])
     gr.HTML("<div class='hero'><h1>TA Grading Queue</h1>"
@@ -212,7 +244,8 @@ with gr.Blocks(title="TA Grading Queue") as demo:
 
 if __name__ == "__main__":
     demo.launch(
-        server_name="0.0.0.0",
+        server_name="0.0.0.0", #To accept connections from other machines, needed when hosted 
+        #Use the host's PORT if it is set, otherwise Gradio 's port of 7860 is used 
         server_port=toNumber(os.environ["PORT"]) if "PORT" in os.environ else 7860,
         css=CSS,
     )
