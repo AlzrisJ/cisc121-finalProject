@@ -13,6 +13,26 @@ https://github.com/user-attachments/assets/6d8118d6-6d3d-45a5-9e89-ead8bbe92aec
 
 (You can add a flowchart and write the four pillars of computational thinking briefly in bullets)
 
+The Four Pillars Of Computational Thinking: 
+
+1. Decomposition (breaking a problem into smaller parts)
+   - Creating a submission : new record
+   - Sorting the queue : using merge_sort and merge
+
+2. Pattern Recognition (Spot what it repeats)
+   - Every submission has the same fields, so a function can be used to create them all in one loop
+   - Sorting a big list is the same task as sorting two smaller ones and combining them thats why merge_sort is called
+
+3. Abstraction (keep what matters and hide the rest)
+   - A submission is reduced to few details. The PDF's contents and the student's name don't affect the order so they're left out
+4. Algorithm Design (write clear steps to solve it)
+   1. A new submission joins the end of the queue
+   2. Split the queue in half until each piece has one item
+   3. Merge the pieces back , taking hte earlier time first
+   4. Record each merge that changes the order
+   5. Replay those steps as an animation
+  
+  
 ## Steps to Run
 1. Make sure Python 3.10 or newer is installed 
 2. Download or clone this repository and open a terminal in the project folder.
