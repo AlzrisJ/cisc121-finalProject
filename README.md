@@ -73,7 +73,7 @@ https://cisc121-finalproject.onrender.com/
 ## Author & AI Acknowledgment
 
 
-**Author:** [Aleck Jacildo], [Student ID : 20572757], [Course : CISC 121], [Term 1]
+**Author:** [Aleck Jacildo, [Course : CISC 121], [Term 1]
 
 **Project:** TA Grading Queue Organizer. A Gradio app that keeps a queue of
 submissions ordered by submission time (earliest first) using merge sort, and
