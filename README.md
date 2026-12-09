@@ -12,6 +12,8 @@ https://github.com/user-attachments/assets/6d8118d6-6d3d-45a5-9e89-ead8bbe92aec
 ## Problem Breakdown & Computational Thinking
 
 (You can add a flowchart and write the four pillars of computational thinking briefly in bullets)
+Flowchart 
+<img width="820" height="1204" alt="image" src="https://github.com/user-attachments/assets/257ead41-1e20-4f99-beb6-41e44484ca9c" />
 
 The Four Pillars Of Computational Thinking: 
 
