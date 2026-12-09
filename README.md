@@ -2,6 +2,12 @@
 # cisc121-finalProject
 CISC 121 - PROJECT
 
+# Flashy TA Grading Using Merge Sort 
+
+## Demo video/gif/screenshot of test
+https://github.com/user-attachments/assets/6d8118d6-6d3d-45a5-9e89-ead8bbe92aec
+
+
 ## Chosen Problem
 TA Grading Queue Organizer: keep assignment submissions ordered by submission
 time so the TA always grades the earliest one next.
@@ -26,18 +32,9 @@ time so the TA always grades the earliest one next.
 | 3000 random queues (0 to 29 items) | matches sorted() | Pass |
 | 25 submissions added in a row | queue stays sorted | Pass |
 
-# Algorithm Name
-Flashy TA Grading Using Merge Sort 
-
-## Demo video/gif/screenshot of test
-https://github.com/user-attachments/assets/6d8118d6-6d3d-45a5-9e89-ead8bbe92aec
-
-
 
 ## Problem Breakdown & Computational Thinking
 
-(You can add a flowchart and write the four pillars of computational thinking briefly in bullets)
-Flowchart 
 <img width="820" height="1204" alt="image" src="https://github.com/user-attachments/assets/257ead41-1e20-4f99-beb6-41e44484ca9c" />
 
 The Four Pillars Of Computational Thinking: 
@@ -55,16 +52,18 @@ The Four Pillars Of Computational Thinking:
 4. Algorithm Design (write clear steps to solve it)
    1. A new submission joins the end of the queue
    2. Split the queue in half until each piece has one item
-   3. Merge the pieces back , taking hte earlier time first
+   3. Merge the pieces back , taking the earlier time first
    4. Record each merge that changes the order
    5. Replay those steps as an animation
+
+
   
   
 ## Steps to Run
 1. Make sure Python 3.10 or newer is installed 
 2. Download or clone this repository and open a terminal in the project folder.
 3. Install pip3 install -r requirements.txt
-4. Start the app: python3 main.py
+4. Start the app: python3 app.py
 5. Open the address shown in the terminal in your browser.
 6. Click **Add submission** to add a record and watch merge sort re-order the queue.
 
