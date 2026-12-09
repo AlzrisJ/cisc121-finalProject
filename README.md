@@ -4,10 +4,6 @@ CISC 121 - PROJECT
 
 # Flashy TA Grading Using Merge Sort 
 
-## Demo video/gif/screenshot of test
-https://github.com/user-attachments/assets/6d8118d6-6d3d-45a5-9e89-ead8bbe92aec
-
-
 ## Chosen Problem
 TA Grading Queue Organizer: keep assignment submissions ordered by submission
 time so the TA always grades the earliest one next.
@@ -21,6 +17,8 @@ time so the TA always grades the earliest one next.
 - **Highlights:** green = new submission, purple = positions being merged,
   pink = card that moved, blue outline and NEXT UP = first in the queue.
 
+## Demo video/gif/screenshot of test
+https://github.com/user-attachments/assets/6d8118d6-6d3d-45a5-9e89-ead8bbe92aec
 
 
 ## Problem Breakdown & Computational Thinking
@@ -47,17 +45,6 @@ The Four Pillars Of Computational Thinking:
    5. Replay those steps as an animation
 
 
-## Testing
-| Test | Expected | Actual |
-|---|---|---|
-| Empty queue | stays empty | Pass |
-| One submission | unchanged | Pass |
-| Already sorted | no re-ordering steps | Pass |
-| Reverse order | earliest first | Pass |
-| Duplicate times | arrival order kept | Pass |
-| 3000 random queues (0 to 29 items) | matches sorted() | Pass |
-| 25 submissions added in a row | queue stays sorted | Pass |
-  
   
 ## Steps to Run
 1. Make sure Python 3.10 or newer is installed 
@@ -71,6 +58,17 @@ The Four Pillars Of Computational Thinking:
 https://cisc121-finalproject.onrender.com/
 ## Author & AI Acknowledgment
 
+## Testing
+| Test | Expected | Actual |
+|---|---|---|
+| Empty queue | stays empty | Pass |
+| One submission | unchanged | Pass |
+| Already sorted | no re-ordering steps | Pass |
+| Reverse order | earliest first | Pass |
+| Duplicate times | arrival order kept | Pass |
+| 3000 random queues (0 to 29 items) | matches sorted() | Pass |
+| 25 submissions added in a row | queue stays sorted | Pass |
+  
 
 **Author:** [Aleck Jacildo, [Course : CISC 121], [Term 1]
 
