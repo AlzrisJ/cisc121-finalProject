@@ -1,5 +1,30 @@
+
 # cisc121-finalProject
 CISC 121 - PROJECT
+
+## Chosen Problem
+TA Grading Queue Organizer: keep assignment submissions ordered by submission
+time so the TA always grades the earliest one next.
+
+## Chosen Algorithm: Merge Sort
+- **Why it fits:** it takes O(n log n) time and is stable, so submissions with
+  the same time keep their arrival order.
+- **Preconditions:** the data does not need to be pre-sorted. Times must use the
+  format YYYY-MM-DD HH:MM, which the app generates itself.
+- **Data:** a list of dictionaries (uid, id, submitted_at, file), generated randomly.
+- **Highlights:** green = new submission, purple = positions being merged,
+  pink = card that moved, blue outline and NEXT UP = first in the queue.
+
+## Testing
+| Test | Expected | Actual |
+|---|---|---|
+| Empty queue | stays empty | Pass |
+| One submission | unchanged | Pass |
+| Already sorted | no re-ordering steps | Pass |
+| Reverse order | earliest first | Pass |
+| Duplicate times | arrival order kept | Pass |
+| 3000 random queues (0 to 29 items) | matches sorted() | Pass |
+| 25 submissions added in a row | queue stays sorted | Pass |
 
 # Algorithm Name
 Flashy TA Grading Using Merge Sort 
