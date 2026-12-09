@@ -2,48 +2,84 @@ import random
 import time
 import os
 from datetime import datetime, timedelta
- 
+
 import gradio as gr
- 
+
 ROW = 74  # card height (64) + gap (10) in px, used for the slide distance
- 
- 
+
+
+def count(items):
+    total = 0
+    for _ in items:
+        total += 1
+    return total
+
+
+def toNumber(text):
+    number = 0
+    for ch in text:
+        value = 0
+        for digit in "0123456789":
+            if digit == ch:
+                break
+            value += 1
+        number = number * 10 + value
+    return number
+
+
+def positions(order):
+    """Map each record's uid to its place in the queue."""
+    result = {}
+    i = 0
+    for r in order:
+        result[r["uid"]] = i
+        i += 1
+    return result
+
+
 def newRecord(uid):
     sid = f"S{random.randint(1000, 9999)}"
     when = datetime.now() - timedelta(minutes=random.randint(0, 3 * 24 * 60))
-    return {"uid": uid, "id": sid, "time": when.strftime("%Y-%m-%d %H:%M"), "file": f"{sid}_assignment.pdf"}
- 
- 
-def mergeSort(items, steps):
-    """Sort by time (earliest first). Saves a snapshot to `steps` after each merge that changes the order."""
-    arr = items[:]
- 
-    def split(lo, hi):
-        if hi - lo <= 1:
-            return
-        mid = (lo + hi) // 2
-        split(lo, mid)
-        split(mid, hi)
-        left, right, merged = arr[lo:mid], arr[mid:hi], []
-        while left and right:
-            merged.append(left.pop(0) if left[0]["time"] <= right[0]["time"] else right.pop(0))
-        merged += left + right
-        if merged != arr[lo:hi]:
-            arr[lo:hi] = merged
-            steps.append((arr[:], lo, hi))
- 
-    split(0, len(arr))
-    return arr
- 
- 
+    return {"uid": uid, "id": sid, "submitted_at": when.strftime("%Y-%m-%d %H:%M"), "file": f"{sid}_assignment.pdf"}
+
+
+def merge(left, right):
+    result, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i]["submitted_at"] <= right[j]["submitted_at"]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]
+
+
+def merge_sort(queue, snapshot, steps, start=0):
+    if len(queue) <= 1:
+        return queue
+    mid = len(queue) // 2
+    left = merge_sort(queue[:mid], snapshot, steps, start)
+    right = merge_sort(queue[mid:], snapshot, steps, start + mid)
+    result = merge(left, right)
+
+    # record this step for the animation
+    end = start + len(queue)
+    if result != snapshot[start:end]:
+        snapshot[start:end] = result
+        steps.append((snapshot[:], start, end))
+    return result
+
+
 def prettyTime(t):
     return datetime.strptime(t, "%Y-%m-%d %H:%M").strftime("%b %d, %H:%M")
- 
- 
+
+
 def show(order, before=None, lo=0, hi=0, newUid=None):
     """Draw the queue. Cards that changed position slide in from their old spot."""
     cards = ""
-    for i, r in enumerate(order):
+    i = 0
+    for r in order:
         cls = "card"
         style = ""
         if r["uid"] == newUid:
@@ -61,26 +97,27 @@ def show(order, before=None, lo=0, hi=0, newUid=None):
                   f"<div class='rank'>{i + 1}</div>"
                   f"<div class='avatar'>{r['id'][1:3]}</div>"
                   f"<div class='info'><div class='sid'>{r['id']}</div><div class='file'>{r['file']}</div></div>"
-                  f"{badge}<div class='when'>{prettyTime(r['time'])}</div></div>")
+                  f"{badge}<div class='when'>{prettyTime(r['submitted_at'])}</div></div>")
+        i += 1
     return f"<div class='queue'>{cards}</div>" if cards else "<div class='empty'>No submissions yet. Hit the button!</div>"
- 
- 
+
+
 def addSubmission(queue):
-    record = newRecord(max([r["uid"] for r in queue], default=0) + 1)
+    record = newRecord(count(queue) + 1)
     unsorted = queue + [record]
     yield queue, show(unsorted, newUid=record["uid"]), f"New submission from {record['id']} arrived"
     time.sleep(0.8)
- 
+
     steps = []
-    result = mergeSort(unsorted, steps)
-    before = {r["uid"]: i for i, r in enumerate(unsorted)}
+    result = merge_sort(unsorted, unsorted[:], steps)
+    before = positions(unsorted)
     for order, lo, hi in steps:
         yield result, show(order, before, lo, hi), f"Merging positions {lo + 1} to {hi}"
-        before = {r["uid"]: i for i, r in enumerate(order)}
+        before = positions(order)
         time.sleep(1.4)
     yield result, show(result), "Sorted: earliest submission first"
- 
- 
+
+
 CSS = """
 html, body {
   min-height: 100vh; margin: 0;
@@ -93,7 +130,7 @@ html, body {
 gradio-app, .gradio-container, .gradio-container .main, .gradio-container .wrap { background: transparent !important; }
 .gradio-container { max-width: 760px !important; margin: 0 auto !important; }
 footer { display: none !important; }
- 
+
 /* centered header */
 .hero { text-align: center; padding: 28px 0 8px; }
 .hero h1 { margin: 0; font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em;
@@ -102,7 +139,7 @@ footer { display: none !important; }
   animation: shine 6s linear infinite; }
 .hero p { margin: 10px auto 0; max-width: 520px; color: #a5b4fc; opacity: .85; font-size: 1.05rem; }
 @keyframes shine { to { background-position: 300% 0; } }
- 
+
 /* button */
 #addbtn { display: block; margin: 8px auto 4px; width: 100%; border: 0; border-radius: 14px; height: 52px;
   font-size: 1.1rem; font-weight: 700; color: #fff;
@@ -110,14 +147,14 @@ footer { display: none !important; }
   transition: transform .15s, box-shadow .15s; }
 #addbtn:hover:not([disabled]) { transform: translateY(-2px) scale(1.01); box-shadow: 0 12px 34px rgba(6,182,212,.5); }
 #addbtn:active { transform: scale(.98); }
- 
+
 /* status pill */
 #status { text-align: center; }
 #status p { display: inline-block; margin: 6px 0; padding: 7px 18px; border-radius: 999px;
   background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
   color: #c4b5fd; font-weight: 600; font-size: .92rem; }
 #status p:empty { display: none; }
- 
+
 /* cards */
 .queue { display: flex; flex-direction: column; gap: 10px; padding: 8px 44px 30px 12px; }  /* right room for the side-step */
 .card { height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 16px;
@@ -144,7 +181,7 @@ footer { display: none !important; }
   75%, 100% { transform: none; }
 }
 @keyframes pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
- 
+
 .rank { width: 26px; text-align: center; font-weight: 800; font-size: 1.1rem; color: rgba(255,255,255,.4); }
 .card.first .rank { color: #22d3ee; }
 .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
@@ -159,10 +196,10 @@ footer { display: none !important; }
 .badge { font-size: .65rem; font-weight: 800; letter-spacing: .08em; color: #0b1020; padding: 4px 9px;
   border-radius: 999px; background: linear-gradient(90deg, #22d3ee, #a78bfa); }
 .empty { text-align: center; padding: 46px; color: #94a3b8; border: 2px dashed rgba(255,255,255,.18); border-radius: 16px; }
- 
+
 @media (max-width: 520px) { .hero h1 { font-size: 2rem; } .file, .badge { display: none; } }
 """
- 
+
 with gr.Blocks(title="TA Grading Queue") as demo:
     queue = gr.State([])
     gr.HTML("<div class='hero'><h1>TA Grading Queue</h1>"
@@ -172,11 +209,10 @@ with gr.Blocks(title="TA Grading Queue") as demo:
     status = gr.Markdown(elem_id="status")
     display = gr.HTML(show([]))
     button.click(addSubmission, queue, [queue, display, status], show_progress="hidden")
- 
+
 if __name__ == "__main__":
     demo.launch(
         server_name="0.0.0.0",
-        server_port=int(os.environ.get("PORT", 7860)),
+        server_port=toNumber(os.environ["PORT"]) if "PORT" in os.environ else 7860,
         css=CSS,
     )
- 
